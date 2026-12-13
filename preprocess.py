@@ -36,11 +36,18 @@ def main():
     print(f"Found {len(song_files)} song(s) in {SONGS_FOLDER}/")
 
     for path in song_files:
-        # store_song reads the artist and title from the name, so it needs the "_"
+        # Check filename format
         if "_" not in path.stem:
-            print(f"Skipping {path.name}: rename it to Artist-Name_Song-Name.wav")
+            print(f"Skipping {path.name}: invalid filename")
             continue
 
+        # Check if song is already in database
+        if database.song_exists(path.as_posix()):
+            print(f"Skipping {path.name}: already stored")
+            continue
+
+        # Fingerprint and store song
+        print(f"Processing {path.name}...")
         database.store_song(path.as_posix())
 
 

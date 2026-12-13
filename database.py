@@ -140,3 +140,18 @@ def find_best_match(sample_fingerprints, fs):
     score, offset = scores[closest_match]
     
     return closest_match, score, offset
+
+def song_exists(filename):
+    conn = sqlite3.connect("shazam.db")
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        SELECT id
+        FROM songs
+        WHERE filename = ?
+    """, (filename,))
+
+    song = cursor.fetchone()
+    conn.close()
+
+    return song is not None
