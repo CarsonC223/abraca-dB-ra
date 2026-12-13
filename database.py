@@ -2,7 +2,7 @@ import sqlite3
 from pathlib import Path
 from FFT import fingerprint_song
 import fingerprinting
-
+import os
 
 def setup_database():
     conn = sqlite3.connect("shazam.db")
@@ -78,7 +78,7 @@ def store_song(filename):
     points = fingerprint_song(filename)
 
     # Get song title from filename
-    title = Path(filename).stem
+    artist, title = os.path.basename(filename).removesuffix(".wav").replace("-", " ").split("_", 1)
 
     conn = sqlite3.connect("shazam.db")
     conn.execute("PRAGMA foreign_keys = ON")
@@ -89,8 +89,8 @@ def store_song(filename):
 
             # Add song to songs table
             cursor.execute(
-                "INSERT INTO songs (title, filename) VALUES (?, ?)",
-                (title, filename)
+                "INSERT INTO songs (artist, title, filename) VALUES (?, ?, ?)",
+                (artist, title, filename)
             )
 
             # Get the ID of the newly added song
@@ -98,16 +98,16 @@ def store_song(filename):
 
             # Associate all points with this song
             data = [
-                (song_id, time, frequency)
-                for time, frequency in points
+                (song_id, f1, f2, dt, T)
+                for (f1, f2, dt), T in points
             ]
 
             # Insert all points at once
             cursor.executemany(
                 """
                 INSERT INTO fingerprint_points
-                (song_id, time, frequency)
-                VALUES (?, ?, ?)
+                (song_id, f1, f2, dt, T)
+                VALUES (?, ?, ?, ?, ?)
                 """,
                 data
             )
