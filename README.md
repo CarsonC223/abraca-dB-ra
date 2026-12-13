@@ -109,14 +109,12 @@ time (s)       = sample position / fs
 
 ```
 abraca-dB-ra/
-├── songs/              # audio files (.wav)
-│   ├── Shake-Back.wav
-│   ├── audio.wav
-│   └── test_clip.wav   # 8-second test clip made by create_clip.py
+├── songs/              # full songs (.wav), e.g. Shake-Back.wav
+├── clips/              # 8-second test clips made by create_clip.py (not uploaded to GitHub)
 ├── FFT.py              # FFT + peak finding → constellation map
 ├── hashing.py          # peaks → fingerprints, and clip matching
 ├── database.py         # saves songs and peaks into shazam.db
-├── create_clip.py      # cuts a short test clip out of a song
+├── create_clip.py      # makes 3 random test clips for every new song
 ├── main.py             # current test script: plots a song's constellation
 ├── shazam.db           # SQLite database file
 └── sqlite_test.py      # practice file for learning SQLite (not used)
@@ -146,8 +144,24 @@ abraca-dB-ra/
 | `setup_database()` | Creates the `songs` and `fingerprint_points` tables in `shazam.db` (if they don't already exist). |
 | `store_song(filename)` | Gets a song's constellation and saves the song plus all its peaks to the database. |
 
+### `create_clip.py`: making test clips
+| Function | What it does |
+|---|---|
+| `create_clips(song_path)` | Splits a song into 3 equal sections and cuts one random 8-second clip from each (beginning, middle, end). Clips never overlap or run past the end. Raises an error if the song is shorter than 24 s. |
+| `existing_clips(song_name)` | Finds the clips a song already has in `clips/`. |
+| `create_clips_for_new_songs()` | Goes through every song in `songs/` and only makes clips for songs that don't have 3 yet. Too-short songs are reported and skipped. |
+
+Clip file names include the song and the start time, e.g. `clips/Shake-Back_clip2_87.77s.wav`, so you can check whether the matcher found the right spot.
+
+**Example:** for a 183 s song, each section is 183 / 3 = 61 s:
+
+| Clip | Allowed start range |
+|---|---|
+| 1 | 0 – 53 s |
+| 2 | 61 – 114 s |
+| 3 | 122 – 175 s |
+
 ### Other files
-- **`create_clip.py`**: reads `songs/Shake-Back.wav`, cuts out 8 seconds starting at 60 s, and saves it as `songs/test_clip.wav`.
 - **`main.py`**: currently gets the constellation of `Shake-Back.wav`, prints how many peaks were found, and shows a scatter plot of them.
 - **`sqlite_test.py`**: a small practice script for learning SQLite. The project doesn't use it.
 
@@ -157,8 +171,9 @@ abraca-dB-ra/
 
 **1. Install Python 3** (python.org). Check it works:
 ```powershell
-python --version
+py --version
 ```
+> 💡 On Windows, use `py` instead of `python`. Typing `python` may open the Microsoft Store instead of running Python.
 
 **2. Clone the repo:**
 ```powershell
@@ -168,7 +183,7 @@ cd abraca-dB-ra
 
 **3. Install the libraries:**
 ```powershell
-pip install numpy scipy matplotlib
+py -m pip install numpy scipy matplotlib
 ```
 (`sqlite3` comes built into Python.)
 
@@ -176,15 +191,15 @@ pip install numpy scipy matplotlib
 
 ## ▶️ How to Run
 
-**Make a test clip:**
+**Make test clips:**
 ```powershell
-python create_clip.py
+py create_clip.py
 ```
-→ creates `songs/test_clip.wav`.
+→ makes 3 random 8-second clips in `clips/` for every song in `songs/` that doesn't have them yet. Songs that already have clips are skipped, so you can add new songs any time and run it again. To redo a song's clips, delete them from `clips/` and run it again.
 
 **See a song's constellation map:**
 ```powershell
-python main.py
+py main.py
 ```
 → prints the number of peaks found and opens a plot of time vs. frequency.
 
@@ -202,6 +217,8 @@ python main.py
 | `prominence` | `getPeaks()` | 0.05 | How much a peak must stand out (5% of the largest). |
 | Pair distance | `generate_hashes()` | 2–12 slices | How far ahead an anchor looks for partners. |
 | Pairs per anchor | `generate_hashes()` | 5 | Limits the number of fingerprints. |
+| `NUM_CLIPS` | `create_clip.py` | 3 | Clips made per song. |
+| `DURATION` | `create_clip.py` | 8 s | Length of each clip. A song must be at least `NUM_CLIPS × DURATION` long. |
 
 ⚠️ `N` and the hop size must be the **same** in `FFT.py` and `hashing.py`.
 
@@ -235,7 +252,8 @@ The database is the file `shazam.db` (SQLite).
 - Fingerprint (hash) generation
 - Matching one clip against one song with offset voting
 - Saving songs and peaks to SQLite
-- Test clip generation and constellation plot
+- Constellation plot
+- Random test clips (3 per song, spread out, length-checked), only made for new songs
 
 **To do 🔜**
 - [ ] Add all 30 songs to `songs/`
