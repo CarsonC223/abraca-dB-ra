@@ -48,8 +48,9 @@ def generateFingerprint(constellation, fs):
 def match_clip(song_constellation, clip_constellation, fs):
 
     # Generate fingerprints
-    tolerance = 0.
+    tolerance = 0.1 #seconds
     song_fingerprints = generateFingerprint(song_constellation, fs)
+    total_song_fingerprints = len(song_fingerprints)
     clip_fingerprints = generateFingerprint(clip_constellation, fs)
 
     # Index song fingerprints for fast lookup
@@ -63,24 +64,34 @@ def match_clip(song_constellation, clip_constellation, fs):
 
     for fingerprint, clip_time in clip_fingerprints:
         for song_time in song_index.get(fingerprint, []):
-            offset = song_time - clip_time
+            offset = song_time - clip_time #in frames
             add_offset(offsets, offset, tolerance)
 
     if not offsets:
         return None
 
+    best_offset, count = offsets.most_common(1)[0]
+    score = get_match_score(count, total_song_fingerprints)
     # Convert from hop intervals to seconds
     offset_seconds = best_offset * HOP_SIZE / fs
 
-    return offset_seconds, count
+    return offset_seconds, score
 
 # Find the nearest existing offset (in offsets) and increment if within tolerance, otherwise create a new offset
 def add_offset(offsets, offset, tolerance):
+    tolerance = round(tolerance / HOP_SIZE)
+    # offset and tolerance are both in hop intervals (frames), not samples or seconds
+    for distance in range(tolerance + 1):
+        nearby = [o for o in (offset - distance, offset + distance) if o in offsets]
+        if nearby:
+            nearest = max(nearby, key=lambda o: offsets[o])   # tie: side with more votes
+            weight = 1 - distance / (tolerance + 1)           # trailing
+            offsets[nearest] += weight
+            return
+    offsets[offset] += 1                                      # nothing close: new offset
 
-
-def get_match_score(offsets):
-    # Find the offset with the most matches
-    best_offset, count = offsets.most_common(1)[0]
-
-
-    return
+#returns score = #matches / total fingerprints
+def get_match_score(count, total_song_fingerprints):
+    if(total_song_fingerprints < 1000):
+        return -1; #not enough data to match
+    return count / total_song_fingerprints
