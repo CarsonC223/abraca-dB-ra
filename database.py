@@ -1,4 +1,5 @@
 import sqlite3
+from scipy.io import wavfile
 from pathlib import Path
 from FFT import getConstellation
 import fingerprinting
@@ -75,7 +76,9 @@ def get_fingerprints_from_songID(song_id):
 
 def store_song(filename):
     # Generate constellation points
-    points = fingerprinting.generateFingerprints(filename)
+    fs, _ = wavfile.read(filename)
+    constellation = getConstellation(filename)
+    points = fingerprinting.generateFingerprints(constellation, fs)
 
     # Get song title from filename
     artist, title = os.path.basename(filename).removesuffix(".wav").replace("-", " ").split("_", 1)
