@@ -1,28 +1,18 @@
-from database import setup_database, store_song
+import database
 import matplotlib.pyplot as plt
 from FFT import getConstellation
 import fingerprinting
 
-# def main():
-#     setup_database()
-#     store_song("songs/audio.wav")
 
-# if __name__ == "__main__":
-#     main()
-
-song = "songs/audio.wav"
-clip = "songs/test_clip.wav"
+sample = "songs/test_clip.wav"
 
 # Check sampling rates
-fs_song, _ = wavfile.read(song)
-fs_clip, _ = wavfile.read(clip)
 
-if fs_song != fs_clip:
-    raise ValueError("Audio files must have the same sample rate")
+fs_clip, _ = wavfile.read(clip)
 
 # Generate constellation points
 song_points = getConstellation(song)
-clip_points = getConstellation(clip)
+sample_points = getConstellation(clip)
 
 # Compare recordings
 result = match_clip(song_points, clip_points, fs_song)

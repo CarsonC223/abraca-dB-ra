@@ -1,6 +1,6 @@
 import sqlite3
 from pathlib import Path
-from FFT import getConstellation
+import FFT
 import fingerprinting
 
 
@@ -13,6 +13,7 @@ def setup_database():
         CREATE TABLE IF NOT EXISTS songs (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             title TEXT NOT NULL,
+            artist TEXT NOT NULL,
             filename TEXT NOT NULL UNIQUE
         )
     """)
@@ -94,14 +95,24 @@ def get_fingerprints_from_song():
     conn = sqlite3.connect("shazam.db")
     try:
         rows = conn.execute("SELECT fingerprints FROM songs ORDER BY id").fetchall() #TODO: fix once fingerprints are added
-        songs = [row[0] for row in rows]
+        fingerprints = [row[0] for row in rows]
     finally:
         conn.close()
     return fingerprints;
     
-
-def find_best_match(sample_fingerprints): #TODO: finish
+#returns (songID, offset) of best match or None if all scores are below threshold
+def find_best_match(sample_fingerprints, score_threshold, fs):
+    scores = {}
     songs = get_songs()
     for song in songs:
-        match()
-    return 
+        result = match_clip(get_fingerprints_from_song(song), sample_fingerprints, fs) # songID -> (score, best_offset)
+        if(result is not None):
+            score[song] = result
+
+    closest_match = max(scores, key = lambda song: scores[song][0]) #get songID of max(score)
+    score, offset = scores[closest_match]
+
+    if(score < score_threshold):
+        return None
+    
+    return closest_match, offset

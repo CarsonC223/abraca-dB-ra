@@ -48,7 +48,7 @@ def generateFingerprint(constellation, fs):
 def match_clip(song_constellation, clip_constellation, fs):
 
     # Generate fingerprints
-    tolerance = 0.1 #seconds
+    tolerance = 0.1 * fs #seconds
     song_fingerprints = generateFingerprint(song_constellation, fs)
     total_song_fingerprints = len(song_fingerprints)
     clip_fingerprints = generateFingerprint(clip_constellation, fs)
@@ -92,6 +92,7 @@ def add_offset(offsets, offset, tolerance):
 
 #returns score = #matches / total fingerprints
 def get_match_score(count, total_song_fingerprints):
-    if(total_song_fingerprints < 1000):
+    MINIMUM_FINGERPRINTS = 600
+    if(total_song_fingerprints < MINIMUM_FINGERPRINTS):
         return -1; #not enough data to match
     return count / total_song_fingerprints
