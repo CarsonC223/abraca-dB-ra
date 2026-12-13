@@ -2,10 +2,11 @@ import database
 import fingerprinting
 from scipy.io import wavfile
 from FFT import getConstellation
+from pathlib import Path
 
 SCORE_THRESHOLD = 0.5
 
-clip = "songs/sample_Shake-Back.wav"
+clip = str(next(Path("clips").glob("Kodak-Black_Shake-Back_clip1_*.wav")))
 fs_clip, _ = wavfile.read(clip)
 
 clip_points = getConstellation(clip)
