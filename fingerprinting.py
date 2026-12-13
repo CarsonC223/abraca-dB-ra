@@ -59,9 +59,11 @@ def match_clip(song_fingerprints, clip_fingerprints, fs):
     offsets = Counter()
 
     for fingerprint, clip_time in clip_fingerprints:
+        contributions = {}  # Reset for each clip fingerprint
+
         for song_time in song_index.get(fingerprint, []):
-            offset = song_time - clip_time #in frames
-            add_offset(offsets, offset, tolerance)
+            offset = song_time - clip_time
+            add_offset(offsets, offset, tolerance, contributions)
 
     if not offsets:
         return None
@@ -74,17 +76,28 @@ def match_clip(song_fingerprints, clip_fingerprints, fs):
     return score, offset_seconds
 
 # Find the nearest existing offset (in offsets) and increment if within tolerance, otherwise create a new offset
-def add_offset(offsets, offset, tolerance):
+def add_offset(offsets, offset, tolerance, contributions):
     tolerance = round(tolerance / HOP_SIZE)
-    # offset and tolerance are both in hop intervals (frames), not samples or seconds
+    target = offset
+    weight = 1.0
+
     for distance in range(tolerance + 1):
-        nearby = [o for o in (offset - distance, offset + distance) if o in offsets]
+        nearby = [
+            o for o in (offset - distance, offset + distance)
+            if o in offsets
+        ]
+
         if nearby:
-            nearest = max(nearby, key=lambda o: offsets[o])   # tie: side with more votes
-            weight = 1 - distance / (tolerance + 1)           # trailing
-            offsets[nearest] += weight
-            return
-    offsets[offset] += 1                                      # nothing close: new offset
+            target = max(nearby, key=lambda o: offsets[o])
+            weight = 1 - distance / (tolerance + 1)
+            break
+
+    previous = contributions.get(target, 0)
+
+    # Keep only this fingerprint's strongest contribution to this bin
+    if weight > previous:
+        offsets[target] += weight - previous
+        contributions[target] = weight
 
 #returns score = #matches / total fingerprints
 def get_match_score(count, total_song_fingerprints):
