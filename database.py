@@ -1,6 +1,7 @@
 import sqlite3
 from pathlib import Path
 from FFT import getConstellation
+import fingerprinting
 
 
 def setup_database():
@@ -16,8 +17,9 @@ def setup_database():
         )
     """)
 
+#TODO: change database to store fingerprints instead of peaks
     cursor.execute("""
-        CREATE TABLE IF NOT EXISTS fingerprint_points (
+        CREATE TABLE IF NOT EXISTS fingerprint_points ( 
             song_id INTEGER NOT NULL,
             time REAL NOT NULL,
             frequency REAL NOT NULL,
@@ -77,3 +79,29 @@ def store_song(filename):
 
     finally:
         conn.close()
+
+
+def get_songs():
+    conn = sqlite3.connect("shazam.db")
+    try:
+        rows = conn.execute("SELECT id FROM songs ORDER BY id").fetchall()
+        songs = [row[0] for row in rows]
+    finally:
+        conn.close()
+    return songs
+
+def get_fingerprints_from_song():
+    conn = sqlite3.connect("shazam.db")
+    try:
+        rows = conn.execute("SELECT fingerprints FROM songs ORDER BY id").fetchall() #TODO: fix once fingerprints are added
+        songs = [row[0] for row in rows]
+    finally:
+        conn.close()
+    return fingerprints;
+    
+
+def find_best_match(sample_fingerprints): #TODO: finish
+    songs = get_songs()
+    for song in songs:
+        match()
+    return 
