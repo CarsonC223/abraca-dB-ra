@@ -1,6 +1,6 @@
 import sqlite3
 from pathlib import Path
-import FFT
+from FFT import fingerprint_song
 import fingerprinting
 
 
@@ -17,17 +17,18 @@ def setup_database():
             filename TEXT NOT NULL UNIQUE
         )
     """)
-
-#TODO: change database to store fingerprints instead of peaks
+    
     cursor.execute("""
-        CREATE TABLE IF NOT EXISTS fingerprint_points ( 
+        CREATE TABLE IF NOT EXISTS fingerprint_points (
             song_id INTEGER NOT NULL,
-            time REAL NOT NULL,
-            frequency REAL NOT NULL,
+            f1 INTEGER NOT NULL,
+            f2 INTEGER NOT NULL,
+            dt INTEGER NOT NULL,
+            T INTEGER NOT NULL,
             FOREIGN KEY (song_id) REFERENCES songs(id)
         )
     """)
-
+    
     cursor.execute("""
         CREATE INDEX IF NOT EXISTS idx_points_song
         ON fingerprint_points(song_id)
@@ -36,10 +37,45 @@ def setup_database():
     conn.commit()
     conn.close()
 
+def get_song(song_id):
+    conn = sqlite3.connect("shazam.db")
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        SELECT title, artist, filename
+        FROM songs
+        WHERE id = ?
+    """, (song_id,))
+    
+    song = cursor.fetchone()
+    conn.close()
+    
+    return song
+
+
+def get_fingerprints(song_id):
+    conn = sqlite3.connect("shazam.db")
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        SELECT f1, f2, dt, T
+        FROM fingerprint_points
+        WHERE song_id = ?
+    """, (song_id,))
+
+    rows = cursor.fetchall()
+
+    fingerprints = []
+
+    for f1, f2, dt, T in rows:
+        fingerprints.append(((f1, f2, dt), T))
+
+    return fingerprints
+
 
 def store_song(filename):
     # Generate constellation points
-    points = getConstellation(filename)
+    points = fingerprint_song(filename)
 
     # Get song title from filename
     title = Path(filename).stem
@@ -105,7 +141,7 @@ def find_best_match(sample_fingerprints, fs):
     scores = {}
     songs = get_songs()
     for song in songs:
-        result = fingerprinting.match_clip(get_fingerprints_from_song(song), sample_fingerprints, fs) # songID -> (score, best_offset)
+        result = fingerprinting.match_clip(get_fingerprints_from_songID(song), sample_fingerprints, fs) # songID -> (score, best_offset)
         if(result is not None):
             score[song] = result
 
