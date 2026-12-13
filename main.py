@@ -10,7 +10,7 @@ from FFT import getConstellation
 # if __name__ == "__main__":
 #     main()
 
-points = getConstellation(r"songs\Shake-Back.wav")
+points = getConstellation(r"songs\Kodak-Black_Shake-Back.wav")
 
 print(f"Total peaks detected: {len(points)}")
 print(points[:20])
