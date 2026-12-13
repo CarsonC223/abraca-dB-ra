@@ -11,11 +11,11 @@ fs_clip, _ = wavfile.read(clip)
 clip_points = getConstellation(clip)
 
 result = database.find_best_match(clip_points, fs_clip)
+songID, score, offset = result
 
-if result is None:
+if (result is None or score < SCORE_THRESHOLD):
     print("No close matches detected")
 else:
-    songID, score, offset = result
     title, artist, filename = database.get_song(songID)
 
     print(

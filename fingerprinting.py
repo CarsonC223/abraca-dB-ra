@@ -45,13 +45,9 @@ def generateFingerprints(constellation, fs):
     return fingerprints
 
 
-def match_clip(song_constellation, clip_constellation, fs):
-
-    # Generate fingerprints
-    tolerance = 0.1 * fs #seconds
-    song_fingerprints = generateFingerprints(song_constellation, fs)
-    total_song_fingerprints = len(song_fingerprints)
-    clip_fingerprints = generateFingerprints(clip_constellation, fs)
+def match_clip(song_fingerprints, clip_fingerprints, fs):
+    tolerance = 0.1 * fs
+    total_clip_fingerprints = len(clip_fingerprints)
 
     # Index song fingerprints for fast lookup
     song_index = defaultdict(list)
@@ -71,7 +67,7 @@ def match_clip(song_constellation, clip_constellation, fs):
         return None
 
     best_offset, count = offsets.most_common(1)[0]
-    score = get_match_score(count, total_song_fingerprints)
+    score = get_match_score(count, total_clip_fingerprints)
     # Convert from hop intervals to seconds
     offset_seconds = best_offset * HOP_SIZE / fs
 

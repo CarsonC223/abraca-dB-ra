@@ -69,13 +69,13 @@ def get_fingerprints_from_songID(song_id):
 
     for f1, f2, dt, T in rows:
         fingerprints.append(((f1, f2, dt), T))
-
+    conn.close()
     return fingerprints
 
 
 def store_song(filename):
     # Generate constellation points
-    points = fingerprint_song(filename)
+    points = fingerprinting.generateFingerprints(filename)
 
     # Get song title from filename
     artist, title = os.path.basename(filename).removesuffix(".wav").replace("-", " ").split("_", 1)
@@ -131,11 +131,15 @@ def get_songs():
 def find_best_match(sample_constellation, fs):
     scores = {}
     songs = get_songs()
-    sample_fingerprints = fingerprinting.generateFingerprints()
+    sample_fingerprints = fingerprinting.generateFingerprints(sample_constellation, fs)
     for song in songs:
         result = fingerprinting.match_clip(get_fingerprints_from_songID(song), sample_fingerprints, fs) # songID -> (score, best_offset)
         if(result is not None):
             scores[song] = result
+
+    #find highest score
+    if not scores:
+        return None
 
     closest_match = max(scores, key = lambda song: scores[song][0]) #get songID of max(score)
     score, offset = scores[closest_match]
