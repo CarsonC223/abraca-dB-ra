@@ -53,7 +53,7 @@ def get_song(song_id):
     return song
 
 
-def get_fingerprints(song_id):
+def get_fingerprints_from_songID(song_id):
     conn = sqlite3.connect("shazam.db")
     cursor = conn.cursor()
 
@@ -126,15 +126,6 @@ def get_songs():
     finally:
         conn.close()
     return songs
-
-def get_fingerprints_from_songID():
-    conn = sqlite3.connect("shazam.db")
-    try:
-        rows = conn.execute("SELECT fingerprints FROM songs ORDER BY id").fetchall() #TODO: fix once fingerprints are added
-        fingerprints = [row[0] for row in rows]
-    finally:
-        conn.close()
-    return fingerprints
     
 #returns (songID, score, offset) of best match or None if all scores are below threshold
 def find_best_match(sample_fingerprints, fs):
