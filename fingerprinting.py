@@ -4,7 +4,7 @@ from collections import defaultdict, Counter
 N = 4096
 HOP_SIZE = 2048
 
-def generateFingerprint(constellation, fs):
+def generateFingerprints(constellation, fs):
     # Convert constellation points into integer frame and frequency indices
     indexed = sorted(
         (round(t * fs / HOP_SIZE), round(f * N / fs))
@@ -49,9 +49,9 @@ def match_clip(song_constellation, clip_constellation, fs):
 
     # Generate fingerprints
     tolerance = 0.1 * fs #seconds
-    song_fingerprints = generateFingerprint(song_constellation, fs)
+    song_fingerprints = generateFingerprints(song_constellation, fs)
     total_song_fingerprints = len(song_fingerprints)
-    clip_fingerprints = generateFingerprint(clip_constellation, fs)
+    clip_fingerprints = generateFingerprints(clip_constellation, fs)
 
     # Index song fingerprints for fast lookup
     song_index = defaultdict(list)
@@ -75,7 +75,7 @@ def match_clip(song_constellation, clip_constellation, fs):
     # Convert from hop intervals to seconds
     offset_seconds = best_offset * HOP_SIZE / fs
 
-    return offset_seconds, score
+    return score, offset_seconds
 
 # Find the nearest existing offset (in offsets) and increment if within tolerance, otherwise create a new offset
 def add_offset(offsets, offset, tolerance):

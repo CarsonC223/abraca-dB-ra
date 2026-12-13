@@ -3,16 +3,14 @@ import fingerprinting
 from scipy.io import wavfile
 from FFT import getConstellation
 
-SCORE_THRESHOLD = 100
+SCORE_THRESHOLD = 0.5
 
-clip = "songs/test_clip.wav"
+clip = "songs/sample_Shake-Back.wav"
 fs_clip, _ = wavfile.read(clip)
 
 clip_points = getConstellation(clip)
 
-result = fingerprinting.find_best_match(
-    clip_points, SCORE_THRESHOLD, fs_clip
-)
+result = database.find_best_match(clip_points, fs_clip)
 
 if result is None:
     print("No close matches detected")

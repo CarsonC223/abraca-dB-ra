@@ -1,6 +1,6 @@
 import sqlite3
 from pathlib import Path
-from FFT import fingerprint_song
+from FFT import getConstellation
 import fingerprinting
 import os
 
@@ -128,13 +128,14 @@ def get_songs():
     return songs
     
 #returns (songID, score, offset) of best match or None if all scores are below threshold
-def find_best_match(sample_fingerprints, fs):
+def find_best_match(sample_constellation, fs):
     scores = {}
     songs = get_songs()
+    sample_fingerprints = fingerprinting.generateFingerprints()
     for song in songs:
         result = fingerprinting.match_clip(get_fingerprints_from_songID(song), sample_fingerprints, fs) # songID -> (score, best_offset)
         if(result is not None):
-            score[song] = result
+            scores[song] = result
 
     closest_match = max(scores, key = lambda song: scores[song][0]) #get songID of max(score)
     score, offset = scores[closest_match]
