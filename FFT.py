@@ -50,9 +50,9 @@ def prepare_samples(audio, start, N):
     return samples, window
 
 # ---------------------------------
-# 3. Find FFT peaks
+# 3. Get peaks of one FFT magnitude spectrum
 # ---------------------------------
-def find_fft_peaks(magnitudes, max_peaks=5, prominence=0.05, distance=5):
+def getPeaks(magnitudes, max_peaks=5, prominence=0.05, distance=5):
     # Handle empty or silent segments
     if len(magnitudes) == 0 or np.max(magnitudes) <= 0:
         return []
@@ -75,9 +75,9 @@ def find_fft_peaks(magnitudes, max_peaks=5, prominence=0.05, distance=5):
     return peaks[:max_peaks]
 
 #---------------------------------
-# 4. Fingerprint Song
+# 4. Get Constellation (time-frequency peaks of a song)
 #---------------------------------
-def fingerprint_song(filename):
+def getConstellation(filename):
 
     fs, audio = wavfile.read(filename)
 
@@ -88,7 +88,7 @@ def fingerprint_song(filename):
     N = 4096
     hop_size = 2048
 
-    fingerprint_points = []
+    constellation = []
 
     for start in range(0, len(audio) - N + 1, hop_size):
         samples, window = prepare_samples(audio, start, N)
@@ -103,7 +103,7 @@ def fingerprint_song(filename):
         magnitudes[1:-1] *= 2
 
         # Find peaks
-        peaks = find_fft_peaks(magnitudes)
+        peaks = getPeaks(magnitudes)
 
         # Calculate timestamp
         time = start / fs
@@ -111,11 +111,11 @@ def fingerprint_song(filename):
         # Convert peak indices to frequencies and store
         for k in peaks:
             frequency = k * fs / N
-            fingerprint_points.append((time, frequency))
+            constellation.append((time, frequency))
 
-    return fingerprint_points
+    return constellation
 
-# points = fingerprint_song("audio.wav")
+# points = getConstellation("audio.wav")
 
 # print(f"Total peaks detected: {len(points)}")
 # print(points[:20])

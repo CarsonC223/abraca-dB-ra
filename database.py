@@ -1,6 +1,6 @@
 import sqlite3
 from pathlib import Path
-from FFT import fingerprint_song
+from FFT import getConstellation
 
 
 def setup_database():
@@ -36,7 +36,7 @@ def setup_database():
 
 def store_song(filename):
     # Generate constellation points
-    points = fingerprint_song(filename)
+    points = getConstellation(filename)
 
     # Get song title from filename
     title = Path(filename).stem
