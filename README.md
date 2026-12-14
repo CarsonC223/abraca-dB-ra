@@ -22,7 +22,6 @@ Play a short audio clip, and the program guesses which song it came from **and w
 11. [Important Settings](#-important-settings)
 12. [Database Layout](#-database-layout)
 13. [Troubleshooting](#-troubleshooting)
-14. [Project Status](#-project-status)
 
 ---
 
@@ -381,23 +380,3 @@ The database is the file `shazam.db` (SQLite).
 | `FileNotFoundError` for a clip | Check the file name (use **Tab** to autocomplete). Run `py create_clip.py` if `clips/` is empty. |
 | "No close matches detected" for a clip that should match | Check that the song is in the database (`py preprocess.py`) and look at the top-5 scores to see how close it was. |
 | The program seems stuck | The hand-written FFT is slow. Give it time, especially for `preprocess.py`. |
-
----
-
-## 🚧 Project Status
-
-**Working ✅**
-- Hand-written recursive FFT
-- Slicing + Hann window + peak detection → constellation map
-- Fingerprints (peak pairs) stored in an SQLite database
-- Matching a clip against **all** songs with offset voting and a score
-- Finding where in the song the clip starts (within ~0.05 s)
-- Random test clips (3 per song, spread out, length-checked), only made for new songs
-- 21 songs in the database
-
-**To do 🔜**
-- [ ] Add the rest of the 30 songs to `songs/`
-- [ ] Test all clips automatically and report how many are matched correctly
-- [ ] Test with clips recorded through a microphone (real-world noise)
-- [ ] Speed up processing (e.g. use `np.fft.rfft`, keeping the hand-written FFT for demonstration)
-- [ ] Final presentation and demo
