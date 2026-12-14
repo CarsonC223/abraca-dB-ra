@@ -6,7 +6,8 @@ from pathlib import Path
 
 SCORE_THRESHOLD = 0.5
 
-clip = str(next(Path("clips").glob("Kodak-Black_Shake-Back_clip1_*.wav")))
+#clip = str(next(Path("clips").glob("Kodak-Black_Shake-Back_clip3_166.52s.wav")))
+clip = "clips/GIVEON_KEEPER_clip3_189.60s.wav"
 fs_clip, _ = wavfile.read(clip)
 
 clip_points = getConstellation(clip)
