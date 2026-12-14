@@ -2,7 +2,7 @@ from collections import defaultdict, Counter
 
 
 N = 4096
-HOP_SIZE = 2048
+HOP_SIZE = 4096
 
 def generateFingerprints(constellation, fs):
     # Convert constellation points into integer frame and frequency indices

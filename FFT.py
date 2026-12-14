@@ -86,7 +86,7 @@ def getConstellation(filename):
         audio = audio.mean(axis=1)
 
     N = 4096
-    hop_size = 2048
+    hop_size = 4096
 
     constellation = []
 
